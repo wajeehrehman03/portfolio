@@ -96,36 +96,9 @@ const moreProjects: Project[] = [
     category: 'Other',
     number: '07',
   },
-  {
-    name: 'Subzero Scrapy',
-    repo: 'Subzero_Scrapy',
-    description:
-      'A Scrapy internship-hiring task submission. The public repository contains a packaged submission archive rather than a project README.',
-    tags: ['Python', 'Scrapy'],
-    category: 'Python',
-    number: '08',
-  },
-  {
-    name: 'CODSOFT',
-    repo: 'CODSOFT',
-    description:
-      'A C++ programming internship collection with small console projects, including a calculator and a Tic-Tac-Toe game.',
-    tags: ['C++', 'Console applications'],
-    category: 'Other',
-    number: '09',
-  },
-  {
-    name: 'Wajeeh',
-    repo: 'Wajeeh',
-    description:
-      'A minimal public repository shell with no source files or README available to describe a project.',
-    tags: ['Undocumented'],
-    category: 'Other',
-    number: '10',
-  },
 ]
 
-const filters = ['All', 'TypeScript', 'Python', 'C#', 'Web', 'Other']
+const filters = ['All', 'TypeScript', 'C#', 'Other']
 const profileUrl = 'https://github.com/wajeehrehman03'
 const linkedinUrl = 'https://www.linkedin.com/in/wajeeh-ur-rehman-3276a7232/'
 const email = 'mwajeeh.urrehman@gmail.com'
@@ -252,7 +225,7 @@ function App() {
               <h2>Selected <span className="serif-accent">work.</span></h2>
             </div>
             <a className="text-link all-work-link" href="#repositories">
-              Browse all 10 repositories <ArrowRight size={15} />
+              Browse all 7 repositories <ArrowRight size={15} />
             </a>
           </div>
 
@@ -356,7 +329,7 @@ function App() {
               <div className="section-kicker"><span>04</span> THE REST OF THE WORK</div>
               <h2>More <span className="serif-accent">experiments.</span></h2>
             </div>
-            <span className="repo-count">06 <span>MORE REPOSITORIES</span></span>
+            <span className="repo-count">03 <span>MORE REPOSITORIES</span></span>
           </div>
           <div className="filter-row" role="group" aria-label="Filter repositories by technology">
             {filters.map((filter) => (
@@ -389,7 +362,7 @@ function App() {
               </article>
             ))}
           </div>
-          <p className="repo-note">I&apos;ve kept the descriptions honest: a couple of older repositories have little or no public documentation.</p>
+          <p className="repo-note">I&apos;ve kept the descriptions honest: StudentManagement has limited public documentation.</p>
         </section>
 
         <section className="contact-section section-wrap" id="contact">
