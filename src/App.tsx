@@ -164,7 +164,7 @@ function App() {
     const lenis = new Lenis({
       duration: 1.05,
       smoothWheel: true,
-      anchors: { offset: -94 },
+      anchors: { offset: -63 },
     })
     let frameId = 0
     const raf = (time: number) => {
