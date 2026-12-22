@@ -1,5 +1,18 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import type { PointerEvent } from 'react'
 import {
+  AnimatePresence,
+  MotionConfig,
+  motion,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+} from 'framer-motion'
+import type { Variants } from 'framer-motion'
+import Lenis from 'lenis'
+import {
+  ArrowDown,
   ArrowDownRight,
   ArrowRight,
   ArrowUpRight,
@@ -14,7 +27,7 @@ import {
   Workflow,
   X,
 } from 'lucide-react'
-import './App.css'
+import './Portfolio.css'
 
 type Project = {
   name: string
@@ -102,51 +115,180 @@ const filters = ['All', 'TypeScript', 'C#', 'Other']
 const profileUrl = 'https://github.com/wajeehrehman03'
 const linkedinUrl = 'https://www.linkedin.com/in/wajeeh-ur-rehman-3276a7232/'
 const email = 'mwajeeh.urrehman@gmail.com'
+const reveal: Variants = {
+  hidden: { opacity: 0, y: 26 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.65, ease: 'easeOut' },
+  },
+}
+const stagger: Variants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.11 } },
+}
 
 function App() {
   const [activeFilter, setActiveFilter] = useState('All')
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [activeSection, setActiveSection] = useState('')
+  const [loaderVisible, setLoaderVisible] = useState(
+    () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  )
+  const [scrolled, setScrolled] = useState(false)
+  const prefersReducedMotion = useReducedMotion()
+  const { scrollY, scrollYProgress } = useScroll()
+  const springProgress = useSpring(scrollYProgress, {
+    stiffness: 120,
+    damping: 30,
+    restDelta: 0.001,
+  })
+  const progress = prefersReducedMotion ? scrollYProgress : springProgress
+
   const visibleProjects =
     activeFilter === 'All'
       ? moreProjects
       : moreProjects.filter((project) => project.category === activeFilter)
 
+  useMotionValueEvent(scrollY, 'change', (value) => setScrolled(value > 16))
+
+  useEffect(() => {
+    if (!loaderVisible) return
+    const timer = window.setTimeout(() => setLoaderVisible(false), 880)
+    return () => window.clearTimeout(timer)
+  }, [loaderVisible])
+
+  useEffect(() => {
+    if (prefersReducedMotion) return
+
+    const lenis = new Lenis({
+      duration: 1.05,
+      smoothWheel: true,
+      anchors: { offset: -94 },
+    })
+    let frameId = 0
+    const raf = (time: number) => {
+      lenis.raf(time)
+      frameId = window.requestAnimationFrame(raf)
+    }
+
+    frameId = window.requestAnimationFrame(raf)
+    return () => {
+      window.cancelAnimationFrame(frameId)
+      lenis.destroy()
+    }
+  }, [prefersReducedMotion])
+
+  useEffect(() => {
+    const sections = document.querySelectorAll<HTMLElement>(
+      '#about, #work, #stack, #repositories, #contact',
+    )
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const current = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
+        if (current) setActiveSection(current.target.id)
+      },
+      { rootMargin: '-28% 0px -62% 0px', threshold: [0, 0.15, 0.35, 0.6] },
+    )
+
+    sections.forEach((section) => observer.observe(section))
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMobileMenuOpen(false)
+    }
+    document.addEventListener('keydown', closeOnEscape)
+    return () => document.removeEventListener('keydown', closeOnEscape)
+  }, [mobileMenuOpen])
+
   const closeMenu = () => setMobileMenuOpen(false)
+  const updateSpotlight = (event: PointerEvent<HTMLElement>) => {
+    const bounds = event.currentTarget.getBoundingClientRect()
+    event.currentTarget.style.setProperty('--pointer-x', `${event.clientX - bounds.left}px`)
+    event.currentTarget.style.setProperty('--pointer-y', `${event.clientY - bounds.top}px`)
+  }
 
   return (
-    <>
-      <header className="site-header mx-auto w-full">
-        <a className="wordmark" href="#home" aria-label="Wajeeh, home" onClick={closeMenu}>
-          <span className="wordmark-mark">w</span>
-          <span>wajeeh<span className="wordmark-period">.</span></span>
-        </a>
-        <button
-          className="menu-toggle"
-          type="button"
-          aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          aria-expanded={mobileMenuOpen}
-          onClick={() => setMobileMenuOpen((open) => !open)}
-        >
-          {mobileMenuOpen ? <X size={21} /> : <Menu size={21} />}
-        </button>
-        <nav className={mobileMenuOpen ? 'main-nav is-open' : 'main-nav'} aria-label="Main navigation">
-          <a href="#about" onClick={closeMenu}>About</a>
-          <a href="#work" onClick={closeMenu}>Selected work</a>
-          <a href="#stack" onClick={closeMenu}>Toolkit</a>
-          <a className="nav-contact" href="#contact" onClick={closeMenu}>
-            Let&apos;s connect <ArrowUpRight size={14} />
+    <MotionConfig reducedMotion="user">
+      <>
+      <motion.div
+        className="reading-progress"
+        style={{ scaleX: progress }}
+        aria-hidden="true"
+      />
+      <AnimatePresence>
+        {loaderVisible && (
+          <motion.div
+            className="intro-curtain"
+            initial={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: 0.45, ease: 'easeInOut' } }}
+            aria-hidden="true"
+          >
+            <motion.div
+              className="loader-mark"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.35, ease: 'easeOut' }}
+            >
+              <span className="wordmark-mark">w</span>
+              <span>INITIALIZING SYSTEMS</span>
+              <span className="loader-line"><i /></span>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <header className={scrolled ? 'site-header is-scrolled' : 'site-header'}>
+        <div className="header-inner">
+          <a className="wordmark" href="#home" aria-label="Wajeeh, home" onClick={closeMenu}>
+            <span className="wordmark-mark">w</span>
+            <span>wajeeh<span className="wordmark-period">.</span></span>
           </a>
-        </nav>
+          <button
+            className="menu-toggle"
+            type="button"
+            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={mobileMenuOpen}
+            aria-controls="primary-navigation"
+            onClick={() => setMobileMenuOpen((open) => !open)}
+          >
+            {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
+          </button>
+          <nav
+            className={mobileMenuOpen ? 'main-nav is-open' : 'main-nav'}
+            id="primary-navigation"
+            aria-label="Main navigation"
+          >
+            <a href="#about" aria-current={activeSection === 'about' ? 'location' : undefined} onClick={closeMenu}>About</a>
+            <a href="#work" aria-current={activeSection === 'work' || activeSection === 'repositories' ? 'location' : undefined} onClick={closeMenu}>Selected work</a>
+            <a href="#stack" aria-current={activeSection === 'stack' ? 'location' : undefined} onClick={closeMenu}>Toolkit</a>
+            <a className="nav-contact" href="#contact" onClick={closeMenu}>
+              Let&apos;s connect <ArrowUpRight size={14} />
+            </a>
+          </nav>
+        </div>
       </header>
 
       <main className="w-full">
-        <section className="hero section-wrap" id="home">
-          <div className="hero-copy">
-            <div className="eyebrow"><span className="eyebrow-dot" /> ASPIRING FULL-STACK ENGINEER · BACKEND &amp; DATA SYSTEMS</div>
+        <motion.section
+          className="hero section-wrap"
+          id="home"
+          initial="hidden"
+          animate="visible"
+          variants={stagger}
+        >
+          <motion.div className="hero-copy" variants={reveal}>
+            <div className="eyebrow"><span className="eyebrow-dot" /> ASPIRING FULL-STACK ENGINEER <span className="eyebrow-divider">/</span> BACKEND &amp; DATA</div>
             <h1>
-              I build software
+              I build APIs and
               <br />
-              that <span className="serif-accent">keeps its promises.</span>
+              <span className="serif-accent">web applications.</span>
             </h1>
             <p className="hero-description">
               Hey, I&apos;m Wajeeh — a software engineer focused on reliable backends,
@@ -154,7 +296,7 @@ function App() {
             </p>
             <div className="hero-actions">
               <a className="button button-primary" href="#work">
-                Explore my work <ArrowDownRight size={16} />
+                Explore selected work <ArrowDownRight size={16} />
               </a>
               <a className="button button-quiet" href={`mailto:${email}`}>
                 Get in touch <ArrowUpRight size={15} />
@@ -164,33 +306,41 @@ function App() {
               <span className="note-line" />
               <span>Currently building across APIs, data, and the web.</span>
             </div>
-          </div>
+          </motion.div>
 
-          <div className="hero-art" aria-label="Profile photograph and engineering interests">
-            <div className="art-grid" />
-            <div className="art-orbit orbit-one" />
-            <div className="art-orbit orbit-two" />
-            <div className="orbit-tag orbit-tag-top"><Code2 size={14} /> Thoughtful code</div>
-            <div className="orbit-tag orbit-tag-bottom"><Database size={14} /> Reliable systems</div>
-            <div className="avatar-frame">
+          <motion.div className="hero-art" variants={reveal} aria-label="Profile and engineering focus">
+            <div className="hero-art-grid" />
+            <div className="hero-art-orbit hero-art-orbit-one" />
+            <div className="hero-art-orbit hero-art-orbit-two" />
+            <div className="hero-status"><span className="status-live" /> LAHORE, PAKISTAN</div>
+            <div className="hero-avatar">
               <img
                 src="https://avatars.githubusercontent.com/u/143900588?v=4"
                 alt="Muhammad Wajeeh Ur Rehman"
+                width="196"
+                height="196"
+                fetchPriority="high"
                 referrerPolicy="no-referrer"
               />
-              <div className="avatar-caption">
-                <span>Muhammad Wajeeh Ur Rehman</span>
-                <span>Lahore, Pakistan <span aria-hidden="true">↗</span></span>
-              </div>
             </div>
-            <div className="art-coordinate">31° 28&apos; N&nbsp; / &nbsp;74° 22&apos; E</div>
-          </div>
+            <div className="hero-coordinate">31° 28&apos; N&nbsp; / &nbsp;74° 22&apos; E</div>
+            <div className="floating-chip chip-top"><Code2 size={14} /> Thoughtful code</div>
+            <div className="floating-chip chip-bottom"><Database size={14} /> Reliable systems</div>
+            <div className="hero-art-index">WJ / 01</div>
+          </motion.div>
           <a className="scroll-cue" href="#about" aria-label="Scroll to about section">
-            <span>SCROLL TO EXPLORE</span><ArrowDownRight size={14} />
+            <span>SCROLL TO EXPLORE</span><ArrowDown size={13} />
           </a>
-        </section>
+        </motion.section>
 
-        <section className="intro-section section-wrap" id="about">
+        <motion.section
+          className="intro-section section-wrap"
+          id="about"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 'some' }}
+          variants={reveal}
+        >
           <div className="section-kicker"><span>01</span> A LITTLE ABOUT ME</div>
           <div className="intro-content">
             <h2>Curiosity meets <span className="serif-accent">craft.</span></h2>
@@ -216,22 +366,35 @@ function App() {
             <div className="value-item"><span className="value-icon"><Braces size={17} /></span><span>API-first engineering</span></div>
             <div className="value-item"><span className="value-icon"><Sparkles size={17} /></span><span>Useful by design</span></div>
           </div>
-        </section>
+        </motion.section>
 
-        <section className="work-section section-wrap" id="work">
+        <motion.section
+          className="work-section section-wrap"
+          id="work"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 'some' }}
+          variants={reveal}
+        >
           <div className="section-heading">
             <div>
               <div className="section-kicker"><span>02</span> BUILT WITH INTENTION</div>
               <h2>Selected <span className="serif-accent">work.</span></h2>
             </div>
             <a className="text-link all-work-link" href="#repositories">
-              Browse all 7 repositories <ArrowRight size={15} />
+              Browse all {featuredProjects.length + moreProjects.length} projects <ArrowRight size={15} />
             </a>
           </div>
 
           <div className="featured-grid">
             {featuredProjects.map((project, index) => (
-              <article className={`featured-card featured-card-${index + 1}`} key={project.repo}>
+              <motion.article
+                className={`featured-card featured-card-${index + 1}`}
+                key={project.repo}
+                variants={reveal}
+                onPointerMove={updateSpotlight}
+                whileHover={prefersReducedMotion ? undefined : { y: -6, transition: { duration: 0.2 } }}
+              >
                 <div className="featured-visual">
                   <div className="visual-topline"><span>PROJECT / {project.number}</span><span>FEATURED / 0{index + 1}</span></div>
                   <div className={`visual-motif motif-${index + 1}`} aria-hidden="true">
@@ -291,12 +454,19 @@ function App() {
                     )}
                   </div>
                 </div>
-              </article>
+              </motion.article>
             ))}
           </div>
-        </section>
+        </motion.section>
 
-        <section className="stack-section section-wrap" id="stack">
+        <motion.section
+          className="stack-section section-wrap"
+          id="stack"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 'some' }}
+          variants={reveal}
+        >
           <div className="section-kicker"><span>03</span> MY EVERYDAY TOOLKIT</div>
           <div className="stack-heading">
             <h2>Tools for the <span className="serif-accent">whole stack.</span></h2>
@@ -321,15 +491,22 @@ function App() {
             </div>
           </div>
           <p className="stack-footnote">Based on the languages, frameworks, and tools documented across my public projects and profile.</p>
-        </section>
+        </motion.section>
 
-        <section className="repositories-section section-wrap" id="repositories">
+        <motion.section
+          className="repositories-section section-wrap"
+          id="repositories"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 'some' }}
+          variants={reveal}
+        >
           <div className="section-heading repository-heading">
             <div>
               <div className="section-kicker"><span>04</span> THE REST OF THE WORK</div>
               <h2>More <span className="serif-accent">experiments.</span></h2>
             </div>
-            <span className="repo-count">03 <span>MORE REPOSITORIES</span></span>
+            <span className="repo-count">{String(moreProjects.length).padStart(2, '0')} <span>MORE PROJECTS</span></span>
           </div>
           <div className="filter-row" role="group" aria-label="Filter repositories by technology">
             {filters.map((filter) => (
@@ -340,32 +517,56 @@ function App() {
                 aria-pressed={activeFilter === filter}
                 onClick={() => setActiveFilter(filter)}
               >
-                {filter}
+                {activeFilter === filter && (
+                  <motion.span
+                    className="filter-indicator"
+                    layoutId="filter-indicator"
+                    transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+                  />
+                )}
+                <span className="filter-label">{filter}</span>
               </button>
             ))}
           </div>
-          <div className="repository-grid">
-            {visibleProjects.map((project) => (
-              <article className="repository-card" key={project.repo}>
-                <div className="repository-card-top">
-                  <span className="repo-number">{project.number}</span>
-                  <a href={`${profileUrl}/${project.repo}`} target="_blank" rel="noreferrer" aria-label={`Open ${project.name} repository on GitHub`}>
-                    <ArrowUpRight size={16} />
-                  </a>
-                </div>
-                <h3>{project.name}</h3>
-                <p>{project.description}</p>
-                <div className="tag-row">
-                  {project.tags.map((tag) => <span className="tech-tag" key={tag}>{tag}</span>)}
-                  {project.demo && <a className="demo-link" href={project.demo} target="_blank" rel="noreferrer">Live demo <ArrowUpRight size={12} /></a>}
-                </div>
-              </article>
-            ))}
-          </div>
+          <motion.div className="repository-grid" layout>
+            <AnimatePresence mode="popLayout" initial={false}>
+              {visibleProjects.map((project) => (
+                <motion.article
+                  className="repository-card"
+                  key={project.repo}
+                  layout
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.24, ease: 'easeOut' }}
+                >
+                  <div className="repository-card-top">
+                    <span className="repo-number">{project.number}</span>
+                    <a href={`${profileUrl}/${project.repo}`} target="_blank" rel="noreferrer" aria-label={`Open ${project.name} repository on GitHub`}>
+                      <ArrowUpRight size={16} />
+                    </a>
+                  </div>
+                  <h3>{project.name}</h3>
+                  <p>{project.description}</p>
+                  <div className="tag-row">
+                    {project.tags.map((tag) => <span className="tech-tag" key={tag}>{tag}</span>)}
+                    {project.demo && <a className="demo-link" href={project.demo} target="_blank" rel="noreferrer">Live demo <ArrowUpRight size={12} /></a>}
+                  </div>
+                </motion.article>
+              ))}
+            </AnimatePresence>
+          </motion.div>
           <p className="repo-note">I&apos;ve kept the descriptions honest: StudentManagement has limited public documentation.</p>
-        </section>
+        </motion.section>
 
-        <section className="contact-section section-wrap" id="contact">
+        <motion.section
+          className="contact-section section-wrap"
+          id="contact"
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, amount: 'some' }}
+          variants={reveal}
+        >
           <div className="contact-orb" aria-hidden="true"><span /><span /><span /></div>
           <div className="section-kicker"><span>05</span> HAVE A GOOD ONE IN MIND?</div>
           <div className="contact-content">
@@ -381,7 +582,7 @@ function App() {
             <a href={profileUrl} target="_blank" rel="noreferrer"><GitBranch size={16} /> GitHub <ArrowUpRight size={13} /></a>
             <a href={linkedinUrl} target="_blank" rel="noreferrer">LinkedIn <ArrowUpRight size={13} /></a>
           </div>
-        </section>
+        </motion.section>
       </main>
 
       <footer className="site-footer section-wrap">
@@ -389,7 +590,8 @@ function App() {
         <span>Designed &amp; built with curiosity.</span>
         <a className="back-to-top" href="#home">BACK TO TOP <ArrowUpRight size={12} /></a>
       </footer>
-    </>
+      </>
+    </MotionConfig>
   )
 }
 
