@@ -305,7 +305,7 @@ function App() {
           <div className="stack-grid">
             <div className="stack-group">
               <div className="stack-group-title"><Code2 size={15} /><span>LANGUAGES</span></div>
-              <div className="stack-pills"><span>Python</span><span>TypeScript</span><span>JavaScript</span><span>C#</span><span>C++</span><span>SQL</span></div>
+              <div className="stack-pills"><span>Python</span><span>TypeScript</span><span>JavaScript</span><span>C#</span><span>SQL</span></div>
             </div>
             <div className="stack-group">
               <div className="stack-group-title"><Braces size={15} /><span>BACKEND &amp; DATA</span></div>
