@@ -170,18 +170,67 @@ button {
 .loader-mark {
   display: grid;
   justify-items: center;
-  gap: 18px;
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: 9px;
-  letter-spacing: 1.2px;
+  gap: 21px;
 }
 
-.loader-mark .wordmark-mark {
-  width: 48px;
-  height: 48px;
-  border-radius: 15px;
-  font-size: 29px;
+.loader-orbit {
+  position: relative;
+  display: grid;
+  width: 72px;
+  height: 72px;
+  place-items: center;
+}
+
+.loader-orbit-halo,
+.loader-orbit-ring,
+.loader-orbit-tracer {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.loader-orbit-halo {
+  inset: -5px;
+  border: 1px solid var(--line);
+  animation: loader-orbit-pulse 1.2s ease-in-out infinite;
+}
+
+.loader-orbit-ring {
+  inset: 5px;
+  border: 1px solid var(--line-strong);
+}
+
+.loader-orbit-tracer {
+  inset: 0;
+  animation: loader-orbit-spin 1.15s linear infinite;
+}
+
+.loader-orbit-tracer i {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-cool);
+  box-shadow: 0 0 12px var(--accent-cool);
+  transform: translateX(-50%);
+}
+
+.loader-orbit-core {
+  z-index: 1;
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface-raised);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+  color: var(--accent);
+  font-family: var(--display);
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1;
 }
 
 .loader-line {
@@ -1686,6 +1735,15 @@ button {
 @keyframes ring-breathe {
   0%, 100% { transform: scale(0.98); }
   50% { transform: scale(1.025); }
+}
+
+@keyframes loader-orbit-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes loader-orbit-pulse {
+  0%, 100% { opacity: 0.4; transform: scale(0.94); }
+  50% { opacity: 0.9; transform: scale(1.05); }
 }
 
 @media (max-width: 980px) {

@@ -252,8 +252,12 @@ function App() {
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.35, ease: 'easeOut' }}
             >
-              <span className="wordmark-mark">w</span>
-              <span>INITIALIZING SYSTEMS</span>
+              <span className="loader-orbit" aria-hidden="true">
+                <span className="loader-orbit-halo" />
+                <span className="loader-orbit-ring" />
+                <span className="loader-orbit-tracer"><i /></span>
+                <span className="loader-orbit-core">w</span>
+              </span>
               <span className="loader-line"><i /></span>
             </motion.div>
           </motion.div>
