@@ -375,15 +375,12 @@ function App() {
             <h2>Curiosity meets <span className="serif-accent">craft.</span></h2>
             <div className="intro-copy">
               <p>
-                I&apos;m a final-year Software Engineering student at the University of
-                Management and Technology in Lahore. I enjoy turning complex ideas
-                into useful software — from resilient sync engines to data-rich
-                applications.
+                Software Engineer based in Lahore. I turn complex ideas into practical
+                software—from resilient sync engines to data-rich applications.
               </p>
               <p>
-                Python is my strongest language, but I work comfortably across
-                TypeScript, React, and .NET. I care about dependable APIs, clear
-                architecture, and the details that make a product feel considered.
+                Versatile across Python, TypeScript, React, and .NET, with a focus on
+                dependable APIs, clean architecture, and thoughtful product details.
               </p>
               <a className="text-link" href={profileUrl} target="_blank" rel="noreferrer">
                 More about me on GitHub <ArrowUpRight size={14} />
