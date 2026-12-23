@@ -298,7 +298,6 @@ function App() {
                 <Sun className={`theme-glyph theme-glyph-sun${theme === 'light' ? ' is-active' : ''}`} size={16} />
                 <Moon className={`theme-glyph theme-glyph-moon${theme === 'dark' ? ' is-active' : ''}`} size={16} />
               </span>
-              <span>{theme === 'dark' ? 'Light mode' : 'Dark mode'}</span>
             </button>
             <a className="nav-contact" href="#contact" onClick={closeMenu}>
               Let&apos;s connect <ArrowUpRight size={14} />
@@ -423,7 +422,6 @@ function App() {
                 key={project.repo}
                 variants={reveal}
                 onPointerMove={updateSpotlight}
-                whileHover={prefersReducedMotion ? undefined : { y: -4, transition: { duration: 0.3 } }}
               >
                 <div className="featured-visual">
                   <div className="visual-topline"><span>PROJECT / {project.number}</span><span>FEATURED / 0{index + 1}</span></div>
