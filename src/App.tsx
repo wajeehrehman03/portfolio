@@ -24,6 +24,8 @@ import {
   Layers3,
   Menu,
   Sparkles,
+  Sun,
+  Moon,
   Workflow,
   X,
 } from 'lucide-react'
@@ -130,6 +132,9 @@ const stagger: Variants = {
 
 function App() {
   const [activeFilter, setActiveFilter] = useState('All')
+  const [theme, setTheme] = useState<'dark' | 'light'>(() =>
+    document.documentElement.dataset.theme === 'light' ? 'light' : 'dark',
+  )
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [activeSection, setActiveSection] = useState('')
   const [loaderVisible, setLoaderVisible] = useState(
@@ -157,6 +162,17 @@ function App() {
     const timer = window.setTimeout(() => setLoaderVisible(false), 880)
     return () => window.clearTimeout(timer)
   }, [loaderVisible])
+
+  useEffect(() => {
+    const root = document.documentElement
+    root.dataset.theme = theme
+    root.style.colorScheme = theme
+    localStorage.setItem('portfolio-theme', theme)
+    document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.setAttribute(
+      'content',
+      theme === 'dark' ? '#09090b' : '#f6f5f2',
+    )
+  }, [theme])
 
   useEffect(() => {
     if (prefersReducedMotion) return
@@ -268,6 +284,18 @@ function App() {
             <a href="#about" aria-current={activeSection === 'about' ? 'location' : undefined} onClick={closeMenu}>About</a>
             <a href="#work" aria-current={activeSection === 'work' || activeSection === 'repositories' ? 'location' : undefined} onClick={closeMenu}>Selected work</a>
             <a href="#stack" aria-current={activeSection === 'stack' ? 'location' : undefined} onClick={closeMenu}>Toolkit</a>
+            <button
+              className="theme-toggle"
+              type="button"
+              aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+              onClick={() => setTheme((current) => current === 'dark' ? 'light' : 'dark')}
+            >
+              <span className="theme-icon-stage" aria-hidden="true">
+                <Sun className={`theme-glyph theme-glyph-sun${theme === 'light' ? ' is-active' : ''}`} size={16} />
+                <Moon className={`theme-glyph theme-glyph-moon${theme === 'dark' ? ' is-active' : ''}`} size={16} />
+              </span>
+              <span>{theme === 'dark' ? 'Light mode' : 'Dark mode'}</span>
+            </button>
             <a className="nav-contact" href="#contact" onClick={closeMenu}>
               Let&apos;s connect <ArrowUpRight size={14} />
             </a>
@@ -286,9 +314,10 @@ function App() {
           <motion.div className="hero-copy" variants={reveal}>
             <div className="eyebrow"><span className="eyebrow-dot" /> ASPIRING FULL-STACK ENGINEER <span className="eyebrow-divider">/</span> BACKEND &amp; DATA</div>
             <h1>
-              I build APIs and
-              <br />
-              <span className="serif-accent">web applications.</span>
+              <span className="hero-headline-line">Solving real-world</span>
+              <span className="hero-headline-line">bottlenecks with</span>
+              <span className="hero-headline-line">clean code and</span>
+              <span className="hero-headline-line serif-accent">smart architecture</span>
             </h1>
             <p className="hero-description">
               Hey, I&apos;m Wajeeh — a software engineer focused on reliable backends,
@@ -393,7 +422,7 @@ function App() {
                 key={project.repo}
                 variants={reveal}
                 onPointerMove={updateSpotlight}
-                whileHover={prefersReducedMotion ? undefined : { y: -6, transition: { duration: 0.2 } }}
+                whileHover={prefersReducedMotion ? undefined : { y: -4, transition: { duration: 0.3 } }}
               >
                 <div className="featured-visual">
                   <div className="visual-topline"><span>PROJECT / {project.number}</span><span>FEATURED / 0{index + 1}</span></div>
