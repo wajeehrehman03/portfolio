@@ -8,6 +8,7 @@ import {
   useReducedMotion,
   useScroll,
   useSpring,
+  useTransform,
 } from 'framer-motion'
 import type { Variants } from 'framer-motion'
 import Lenis from 'lenis'
@@ -118,10 +119,11 @@ const profileUrl = 'https://github.com/wajeehrehman03'
 const linkedinUrl = 'https://www.linkedin.com/in/wajeeh-ur-rehman-3276a7232/'
 const email = 'mwajeeh.urrehman@gmail.com'
 const reveal: Variants = {
-  hidden: { opacity: 0, y: 20 },
+  hidden: { opacity: 0, y: 20, scale: 0.96 },
   visible: {
     opacity: 1,
     y: 0,
+    scale: 1,
     transition: { duration: 0.58, ease: [0.22, 1, 0.36, 1] },
   },
 }
@@ -130,13 +132,35 @@ const stagger: Variants = {
   visible: { transition: { staggerChildren: 0.1 } },
 }
 const reducedReveal: Variants = {
-  hidden: { opacity: 1, y: 0 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0 } },
+  hidden: { opacity: 1, y: 0, scale: 1 },
+  visible: { opacity: 1, y: 0, scale: 1, transition: { duration: 0 } },
 }
 const reducedStagger: Variants = {
   hidden: {},
   visible: { transition: { staggerChildren: 0 } },
 }
+const headlineStagger: Variants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.045 } },
+}
+const headlineWord: Variants = {
+  hidden: { opacity: 0, y: '110%' },
+  visible: {
+    opacity: 1,
+    y: '0%',
+    transition: { duration: 0.48, ease: [0.22, 1, 0.36, 1] },
+  },
+}
+const reducedHeadlineWord: Variants = {
+  hidden: { opacity: 1, y: '0%' },
+  visible: { opacity: 1, y: '0%', transition: { duration: 0 } },
+}
+const headlineLines = [
+  'Solving real-world',
+  'bottlenecks with',
+  'clean code and',
+  'smart architecture',
+]
 
 function App() {
   const [activeFilter, setActiveFilter] = useState('All')
@@ -145,25 +169,38 @@ function App() {
   )
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [activeSection, setActiveSection] = useState('')
+  const [avatarHovered, setAvatarHovered] = useState(false)
   const [loaderVisible, setLoaderVisible] = useState(
     () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   )
   const [scrolled, setScrolled] = useState(false)
-  const prefersReducedMotion = useReducedMotion()
+  const prefersReducedMotion =
+    useReducedMotion() ?? window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const revealVariants = prefersReducedMotion ? reducedReveal : reveal
   const staggerVariants = prefersReducedMotion ? reducedStagger : stagger
+  const headlineWordVariants = prefersReducedMotion ? reducedHeadlineWord : headlineWord
   const { scrollY, scrollYProgress } = useScroll()
+  const heroParallaxY = useTransform(scrollY, [0, 1000], [0, -58])
+  const orbitParallaxY = useTransform(scrollY, [0, 900], [0, -26])
   const springProgress = useSpring(scrollYProgress, {
     stiffness: 120,
     damping: 30,
     restDelta: 0.001,
   })
   const progress = prefersReducedMotion ? scrollYProgress : springProgress
+  const heroCtaX = useSpring(0, { stiffness: 240, damping: 18, mass: 0.25 })
+  const heroCtaY = useSpring(0, { stiffness: 240, damping: 18, mass: 0.25 })
+  const contactCtaX = useSpring(0, { stiffness: 240, damping: 18, mass: 0.25 })
+  const contactCtaY = useSpring(0, { stiffness: 240, damping: 18, mass: 0.25 })
 
   const visibleProjects =
     activeFilter === 'All'
       ? moreProjects
       : moreProjects.filter((project) => project.category === activeFilter)
+  const avatarHidden = prefersReducedMotion
+    ? { opacity: 1, scale: 1, rotateY: 0, rotateZ: 0 }
+    : { opacity: 0, scale: 0.6, rotateY: -360, rotateZ: -12 }
+  const avatarVisible = { opacity: 1, scale: 1, rotateY: 0, rotateZ: 0 }
 
   useMotionValueEvent(scrollY, 'change', (value) => setScrolled(value > 16))
 
@@ -233,6 +270,20 @@ function App() {
   }, [mobileMenuOpen])
 
   const closeMenu = () => setMobileMenuOpen(false)
+  const moveMagnet = (
+    event: PointerEvent<HTMLElement>,
+    x: typeof heroCtaX,
+    y: typeof heroCtaY,
+  ) => {
+    if (prefersReducedMotion || event.pointerType === 'touch') return
+    const bounds = event.currentTarget.getBoundingClientRect()
+    x.set((event.clientX - (bounds.left + bounds.width / 2)) * 0.13)
+    y.set((event.clientY - (bounds.top + bounds.height / 2)) * 0.13)
+  }
+  const resetMagnet = (x: typeof heroCtaX, y: typeof heroCtaY) => {
+    x.set(0)
+    y.set(0)
+  }
   const updateSpotlight = (event: PointerEvent<HTMLElement>) => {
     const bounds = event.currentTarget.getBoundingClientRect()
     event.currentTarget.style.setProperty('--pointer-x', `${event.clientX - bounds.left}px`)
@@ -324,22 +375,57 @@ function App() {
           animate="visible"
           variants={staggerVariants}
         >
+          <motion.div
+            className="hero-aurora"
+            aria-hidden="true"
+            style={{ y: prefersReducedMotion ? 0 : heroParallaxY }}
+          >
+            <motion.span
+              className="hero-aurora-cloud hero-aurora-violet"
+              animate={prefersReducedMotion ? undefined : { x: [0, 28, -14, 0], y: [0, -14, 18, 0], scale: [1, 1.08, 0.96, 1] }}
+              transition={{ duration: 22, repeat: Infinity, ease: 'easeInOut' }}
+            />
+            <motion.span
+              className="hero-aurora-cloud hero-aurora-cyan"
+              animate={prefersReducedMotion ? undefined : { x: [0, -22, 16, 0], y: [0, 18, -12, 0], scale: [1, 0.94, 1.07, 1] }}
+              transition={{ duration: 27, repeat: Infinity, ease: 'easeInOut' }}
+            />
+          </motion.div>
           <motion.div className="hero-copy" variants={revealVariants}>
             <div className="eyebrow"><span className="eyebrow-dot" /> ASPIRING FULL-STACK ENGINEER <span className="eyebrow-divider">/</span> BACKEND &amp; DATA</div>
-            <h1>
-              <span className="hero-headline-line">Solving real-world</span>
-              <span className="hero-headline-line">bottlenecks with</span>
-              <span className="hero-headline-line">clean code and</span>
-              <span className="hero-headline-line serif-accent">smart architecture</span>
-            </h1>
+            <motion.h1 initial="hidden" animate={loaderVisible ? 'hidden' : 'visible'} variants={headlineStagger} aria-label={headlineLines.join(' ')}>
+              {headlineLines.map((line, lineIndex) => (
+                <motion.span
+                  className={`hero-headline-line${lineIndex === headlineLines.length - 1 ? ' serif-accent' : ''}`}
+                  key={line}
+                  variants={headlineStagger}
+                  aria-hidden="true"
+                >
+                  {line.split(' ').map((word, wordIndex) => (
+                    <motion.span className="hero-headline-word" key={`${word}-${wordIndex}`} variants={headlineWordVariants}>
+                      {wordIndex > 0 && '\u00a0'}{word}
+                    </motion.span>
+                  ))}
+                </motion.span>
+              ))}
+            </motion.h1>
             <p className="hero-description">
               Hey, I&apos;m Wajeeh — a software engineer focused on reliable backends,
               thoughtful products, and the systems that bring them together.
             </p>
             <div className="hero-actions">
-              <a className="button button-primary" href="#work">
-                Explore selected work <ArrowDownRight size={16} />
-              </a>
+              <motion.a
+                className="button button-primary"
+                href="#work"
+                style={{ x: heroCtaX, y: heroCtaY }}
+                onPointerMove={(event) => moveMagnet(event, heroCtaX, heroCtaY)}
+                onPointerLeave={() => resetMagnet(heroCtaX, heroCtaY)}
+                whileHover={prefersReducedMotion ? undefined : { scale: 1.025 }}
+                whileTap={prefersReducedMotion ? undefined : { scale: 0.98 }}
+                transition={{ type: 'spring', stiffness: 280, damping: 17 }}
+              >
+                <span>Explore selected work</span><ArrowDownRight size={16} />
+              </motion.a>
               <a className="button button-quiet" href={`mailto:${email}`}>
                 Get in touch <ArrowUpRight size={15} />
               </a>
@@ -352,31 +438,56 @@ function App() {
 
           <motion.div className="hero-art" variants={revealVariants} aria-label="Profile and engineering focus">
             <div className="hero-art-grid" />
-            <div className="hero-art-orbit hero-art-orbit-one" />
-            <div className="hero-art-orbit hero-art-orbit-two" />
+            <motion.div className="hero-art-orbit hero-art-orbit-one" style={{ y: prefersReducedMotion ? 0 : orbitParallaxY }} />
+            <motion.div className="hero-art-orbit hero-art-orbit-two" style={{ y: prefersReducedMotion ? 0 : orbitParallaxY }} />
             <div className="hero-status"><span className="status-live" /> LAHORE, PAKISTAN</div>
-            <div className="hero-avatar">
-              <motion.img
-                src="https://avatars.githubusercontent.com/u/143900588?v=4"
-                alt="Muhammad Wajeeh Ur Rehman"
-                width="196"
-                height="196"
-                fetchPriority="high"
-                referrerPolicy="no-referrer"
-                initial={{ opacity: 0, scale: 0.92, filter: 'blur(8px) saturate(0.78) contrast(1.04)' }}
-                animate={{
-                  opacity: loaderVisible ? 0 : 1,
-                  scale: loaderVisible ? 0.92 : 1,
-                  filter: loaderVisible
-                    ? 'blur(8px) saturate(0.78) contrast(1.04)'
-                    : 'blur(0px) saturate(0.78) contrast(1.04)',
-                }}
-                whileHover={prefersReducedMotion ? undefined : { scale: 1.045 }}
+            <div
+              className="hero-avatar-stage"
+              onPointerEnter={(event) => setAvatarHovered(!prefersReducedMotion && event.pointerType !== 'touch')}
+              onPointerLeave={() => setAvatarHovered(false)}
+            >
+              <motion.div
+                className="avatar-orbit"
+                aria-hidden="true"
+                animate={{ rotate: prefersReducedMotion ? 0 : 360 }}
                 transition={{
-                  duration: prefersReducedMotion ? 0 : 0.82,
-                  ease: [0.22, 1, 0.36, 1],
+                  duration: avatarHovered ? 7 : 22,
+                  repeat: prefersReducedMotion ? 0 : Infinity,
+                  ease: 'linear',
                 }}
               />
+              <motion.div
+                className="hero-avatar"
+                initial={avatarHidden}
+                animate={loaderVisible ? avatarHidden : avatarVisible}
+                transition={prefersReducedMotion
+                  ? { duration: 0 }
+                  : { type: 'spring', stiffness: 105, damping: 17, mass: 0.95, delay: 0.04 }}
+                style={{ transformStyle: 'preserve-3d' }}
+              >
+                <motion.img
+                  src="https://avatars.githubusercontent.com/u/143900588?v=4"
+                  alt="Muhammad Wajeeh Ur Rehman"
+                  width="196"
+                  height="196"
+                  fetchPriority="high"
+                  referrerPolicy="no-referrer"
+                  initial={{ opacity: 0, scale: 0.92, filter: 'blur(8px) saturate(0.78) contrast(1.04)' }}
+                  animate={{
+                    opacity: loaderVisible ? 0 : 1,
+                    scale: loaderVisible ? 0.92 : 1,
+                    filter: loaderVisible
+                      ? 'blur(8px) saturate(0.78) contrast(1.04)'
+                      : 'blur(0px) saturate(0.78) contrast(1.04)',
+                  }}
+                  whileHover={prefersReducedMotion ? undefined : { scale: 1.055 }}
+                  transition={{
+                    duration: prefersReducedMotion ? 0 : 0.82,
+                    delay: prefersReducedMotion ? 0 : 0.12,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                />
+              </motion.div>
             </div>
             <div className="hero-coordinate">31° 28&apos; N&nbsp; / &nbsp;74° 22&apos; E</div>
             <div className="floating-chip chip-top"><Code2 size={14} /> Thoughtful code</div>
@@ -637,7 +748,16 @@ function App() {
               <motion.h2 variants={revealVariants}>Let&apos;s make<br /><span className="serif-accent">something matter.</span></motion.h2>
               <motion.p variants={revealVariants}>I&apos;m always glad to talk about thoughtful engineering, interesting systems, and ideas worth building.</motion.p>
             </motion.div>
-            <motion.a className="contact-email" href={`mailto:${email}`} variants={revealVariants}>
+            <motion.a
+              className="contact-email"
+              href={`mailto:${email}`}
+              variants={revealVariants}
+              style={{ x: contactCtaX, y: contactCtaY }}
+              onPointerMove={(event) => moveMagnet(event, contactCtaX, contactCtaY)}
+              onPointerLeave={() => resetMagnet(contactCtaX, contactCtaY)}
+              whileHover={prefersReducedMotion ? undefined : { scale: 1.02 }}
+              transition={{ type: 'spring', stiffness: 280, damping: 17 }}
+            >
               <span>WRITE ME A NOTE</span><span>{email}<ArrowUpRight size={17} /></span>
             </motion.a>
           </motion.div>
