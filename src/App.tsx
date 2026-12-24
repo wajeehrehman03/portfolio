@@ -118,16 +118,24 @@ const profileUrl = 'https://github.com/wajeehrehman03'
 const linkedinUrl = 'https://www.linkedin.com/in/wajeeh-ur-rehman-3276a7232/'
 const email = 'mwajeeh.urrehman@gmail.com'
 const reveal: Variants = {
-  hidden: { opacity: 0, y: 26 },
+  hidden: { opacity: 0, y: 20 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.65, ease: 'easeOut' },
+    transition: { duration: 0.58, ease: [0.22, 1, 0.36, 1] },
   },
 }
 const stagger: Variants = {
   hidden: {},
-  visible: { transition: { staggerChildren: 0.11 } },
+  visible: { transition: { staggerChildren: 0.1 } },
+}
+const reducedReveal: Variants = {
+  hidden: { opacity: 1, y: 0 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0 } },
+}
+const reducedStagger: Variants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0 } },
 }
 
 function App() {
@@ -142,6 +150,8 @@ function App() {
   )
   const [scrolled, setScrolled] = useState(false)
   const prefersReducedMotion = useReducedMotion()
+  const revealVariants = prefersReducedMotion ? reducedReveal : reveal
+  const staggerVariants = prefersReducedMotion ? reducedStagger : stagger
   const { scrollY, scrollYProgress } = useScroll()
   const springProgress = useSpring(scrollYProgress, {
     stiffness: 120,
@@ -249,7 +259,7 @@ function App() {
               className="loader-mark"
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
+              exit={prefersReducedMotion ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: -8 }}
               transition={{ duration: 0.35, ease: 'easeOut' }}
             >
               <span className="loader-orbit" aria-hidden="true">
@@ -312,15 +322,15 @@ function App() {
           id="home"
           initial="hidden"
           animate="visible"
-          variants={stagger}
+          variants={staggerVariants}
         >
-          <motion.div className="hero-copy" variants={reveal}>
+          <motion.div className="hero-copy" variants={revealVariants}>
             <div className="eyebrow"><span className="eyebrow-dot" /> ASPIRING FULL-STACK ENGINEER <span className="eyebrow-divider">/</span> BACKEND &amp; DATA</div>
             <h1>
               <span className="hero-headline-line">Solving real-world</span>
               <span className="hero-headline-line">bottlenecks with</span>
               <span className="hero-headline-line">clean code and</span>
-              <span className="hero-headline-line serif-accent">clean architecture</span>
+              <span className="hero-headline-line serif-accent">smart architecture</span>
             </h1>
             <p className="hero-description">
               Hey, I&apos;m Wajeeh — a software engineer focused on reliable backends,
@@ -340,19 +350,32 @@ function App() {
             </div>
           </motion.div>
 
-          <motion.div className="hero-art" variants={reveal} aria-label="Profile and engineering focus">
+          <motion.div className="hero-art" variants={revealVariants} aria-label="Profile and engineering focus">
             <div className="hero-art-grid" />
             <div className="hero-art-orbit hero-art-orbit-one" />
             <div className="hero-art-orbit hero-art-orbit-two" />
             <div className="hero-status"><span className="status-live" /> LAHORE, PAKISTAN</div>
             <div className="hero-avatar">
-              <img
+              <motion.img
                 src="https://avatars.githubusercontent.com/u/143900588?v=4"
                 alt="Muhammad Wajeeh Ur Rehman"
                 width="196"
                 height="196"
                 fetchPriority="high"
                 referrerPolicy="no-referrer"
+                initial={{ opacity: 0, scale: 0.92, filter: 'blur(8px) saturate(0.78) contrast(1.04)' }}
+                animate={{
+                  opacity: loaderVisible ? 0 : 1,
+                  scale: loaderVisible ? 0.92 : 1,
+                  filter: loaderVisible
+                    ? 'blur(8px) saturate(0.78) contrast(1.04)'
+                    : 'blur(0px) saturate(0.78) contrast(1.04)',
+                }}
+                whileHover={prefersReducedMotion ? undefined : { scale: 1.045 }}
+                transition={{
+                  duration: prefersReducedMotion ? 0 : 0.82,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
               />
             </div>
             <div className="hero-coordinate">31° 28&apos; N&nbsp; / &nbsp;74° 22&apos; E</div>
@@ -371,30 +394,30 @@ function App() {
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 'some' }}
-          variants={reveal}
+          variants={revealVariants}
         >
-          <div className="section-kicker"><span>01</span> A LITTLE ABOUT ME</div>
-          <div className="intro-content">
-            <h2>Curiosity meets <span className="serif-accent">craft.</span></h2>
-            <div className="intro-copy">
-              <p>
+          <motion.div className="section-kicker" variants={revealVariants}><span>01</span> A LITTLE ABOUT ME</motion.div>
+          <motion.div className="intro-content" variants={staggerVariants}>
+            <motion.h2 variants={revealVariants}>Curiosity meets <span className="serif-accent">craft.</span></motion.h2>
+            <motion.div className="intro-copy" variants={staggerVariants}>
+              <motion.p variants={revealVariants}>
                 Software Engineer based in Lahore. I turn complex ideas into practical
                 software—from resilient sync engines to data-rich applications.
-              </p>
-              <p>
+              </motion.p>
+              <motion.p variants={revealVariants}>
                 Versatile across Python, TypeScript, React, and .NET, with a focus on
                 dependable APIs, clean architecture, and thoughtful product details.
-              </p>
-              <a className="text-link" href={profileUrl} target="_blank" rel="noreferrer">
+              </motion.p>
+              <motion.a className="text-link" href={profileUrl} target="_blank" rel="noreferrer" variants={revealVariants}>
                 More about me on GitHub <ArrowUpRight size={14} />
-              </a>
-            </div>
-          </div>
-          <div className="values-row">
-            <div className="value-item"><span className="value-icon"><Workflow size={17} /></span><span>Systems thinking</span></div>
-            <div className="value-item"><span className="value-icon"><Braces size={17} /></span><span>API-first engineering</span></div>
-            <div className="value-item"><span className="value-icon"><Sparkles size={17} /></span><span>Useful by design</span></div>
-          </div>
+              </motion.a>
+            </motion.div>
+          </motion.div>
+          <motion.div className="values-row" initial="hidden" whileInView="visible" viewport={{ once: true, amount: 'some' }} variants={staggerVariants}>
+            <motion.div className="value-item" variants={revealVariants}><span className="value-icon"><Workflow size={17} /></span><span>Systems thinking</span></motion.div>
+            <motion.div className="value-item" variants={revealVariants}><span className="value-icon"><Braces size={17} /></span><span>API-first engineering</span></motion.div>
+            <motion.div className="value-item" variants={revealVariants}><span className="value-icon"><Sparkles size={17} /></span><span>Useful by design</span></motion.div>
+          </motion.div>
         </motion.section>
 
         <motion.section
@@ -403,9 +426,9 @@ function App() {
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 'some' }}
-          variants={reveal}
+          variants={revealVariants}
         >
-          <div className="section-heading">
+          <motion.div className="section-heading" variants={revealVariants}>
             <div>
               <div className="section-kicker"><span>02</span> BUILT WITH INTENTION</div>
               <h2>Selected <span className="serif-accent">work.</span></h2>
@@ -413,14 +436,20 @@ function App() {
             <a className="text-link all-work-link" href="#repositories">
               Browse all {featuredProjects.length + moreProjects.length} projects <ArrowRight size={15} />
             </a>
-          </div>
+          </motion.div>
 
-          <div className="featured-grid">
+          <motion.div
+            className="featured-grid"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 'some' }}
+            variants={staggerVariants}
+          >
             {featuredProjects.map((project, index) => (
               <motion.article
                 className={`featured-card featured-card-${index + 1}`}
                 key={project.repo}
-                variants={reveal}
+                variants={revealVariants}
                 onPointerMove={updateSpotlight}
               >
                 <div className="featured-visual">
@@ -484,7 +513,7 @@ function App() {
                 </div>
               </motion.article>
             ))}
-          </div>
+          </motion.div>
         </motion.section>
 
         <motion.section
@@ -493,32 +522,32 @@ function App() {
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 'some' }}
-          variants={reveal}
+          variants={revealVariants}
         >
-          <div className="section-kicker"><span>03</span> MY EVERYDAY TOOLKIT</div>
-          <div className="stack-heading">
-            <h2>Tools for the <span className="serif-accent">whole stack.</span></h2>
-            <p>A practical mix shaped by the projects I build — from APIs and data to polished interfaces.</p>
-          </div>
-          <div className="stack-grid">
-            <div className="stack-group">
+          <motion.div className="section-kicker" variants={revealVariants}><span>03</span> MY EVERYDAY TOOLKIT</motion.div>
+          <motion.div className="stack-heading" variants={staggerVariants}>
+            <motion.h2 variants={revealVariants}>Tools for the <span className="serif-accent">whole stack.</span></motion.h2>
+            <motion.p variants={revealVariants}>A practical mix shaped by the projects I build — from APIs and data to polished interfaces.</motion.p>
+          </motion.div>
+          <motion.div className="stack-grid" initial="hidden" whileInView="visible" viewport={{ once: true, amount: 'some' }} variants={staggerVariants}>
+            <motion.div className="stack-group" variants={revealVariants}>
               <div className="stack-group-title"><Code2 size={15} /><span>LANGUAGES</span></div>
-              <div className="stack-pills"><span>Python</span><span>TypeScript</span><span>JavaScript</span><span>C#</span><span>SQL</span></div>
-            </div>
-            <div className="stack-group">
+              <motion.div className="stack-pills" variants={staggerVariants}><motion.span variants={revealVariants}>Python</motion.span><motion.span variants={revealVariants}>TypeScript</motion.span><motion.span variants={revealVariants}>JavaScript</motion.span><motion.span variants={revealVariants}>C#</motion.span><motion.span variants={revealVariants}>SQL</motion.span></motion.div>
+            </motion.div>
+            <motion.div className="stack-group" variants={revealVariants}>
               <div className="stack-group-title"><Braces size={15} /><span>BACKEND &amp; DATA</span></div>
-              <div className="stack-pills"><span>FastAPI</span><span>ASP.NET Core</span><span>REST APIs</span><span>PostgreSQL</span><span>Supabase</span><span>SQLite</span></div>
-            </div>
-            <div className="stack-group">
+              <motion.div className="stack-pills" variants={staggerVariants}><motion.span variants={revealVariants}>FastAPI</motion.span><motion.span variants={revealVariants}>ASP.NET Core</motion.span><motion.span variants={revealVariants}>REST APIs</motion.span><motion.span variants={revealVariants}>PostgreSQL</motion.span><motion.span variants={revealVariants}>Supabase</motion.span><motion.span variants={revealVariants}>SQLite</motion.span></motion.div>
+            </motion.div>
+            <motion.div className="stack-group" variants={revealVariants}>
               <div className="stack-group-title"><Layers3 size={15} /><span>FRONTEND</span></div>
-              <div className="stack-pills"><span>React</span><span>Next.js</span><span>Angular</span><span>HTML &amp; CSS</span><span>Tailwind CSS</span></div>
-            </div>
-            <div className="stack-group">
+              <motion.div className="stack-pills" variants={staggerVariants}><motion.span variants={revealVariants}>React</motion.span><motion.span variants={revealVariants}>Next.js</motion.span><motion.span variants={revealVariants}>Angular</motion.span><motion.span variants={revealVariants}>HTML &amp; CSS</motion.span><motion.span variants={revealVariants}>Tailwind CSS</motion.span></motion.div>
+            </motion.div>
+            <motion.div className="stack-group" variants={revealVariants}>
               <div className="stack-group-title"><Workflow size={15} /><span>TOOLS &amp; DELIVERY</span></div>
-              <div className="stack-pills"><span>Docker</span><span>GitHub Actions</span><span>Vercel</span><span>Postman</span><span>Swagger</span></div>
-            </div>
-          </div>
-          <p className="stack-footnote">Based on the languages, frameworks, and tools documented across my public projects and profile.</p>
+              <motion.div className="stack-pills" variants={staggerVariants}><motion.span variants={revealVariants}>Docker</motion.span><motion.span variants={revealVariants}>GitHub Actions</motion.span><motion.span variants={revealVariants}>Vercel</motion.span><motion.span variants={revealVariants}>Postman</motion.span><motion.span variants={revealVariants}>Swagger</motion.span></motion.div>
+            </motion.div>
+          </motion.div>
+          <motion.p className="stack-footnote" variants={revealVariants}>Based on the languages, frameworks, and tools documented across my public projects and profile.</motion.p>
         </motion.section>
 
         <motion.section
@@ -527,15 +556,15 @@ function App() {
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 'some' }}
-          variants={reveal}
+          variants={revealVariants}
         >
-          <div className="section-heading repository-heading">
+          <motion.div className="section-heading repository-heading" variants={revealVariants}>
             <div>
               <div className="section-kicker"><span>04</span> THE REST OF THE WORK</div>
               <h2>More <span className="serif-accent">experiments.</span></h2>
             </div>
             <span className="repo-count">{String(moreProjects.length).padStart(2, '0')} <span>MORE PROJECTS</span></span>
-          </div>
+          </motion.div>
           <div className="filter-row" role="group" aria-label="Filter repositories by technology">
             {filters.map((filter) => (
               <button
@@ -557,16 +586,22 @@ function App() {
             ))}
           </div>
           <motion.div className="repository-grid" layout>
-            <AnimatePresence mode="popLayout" initial={false}>
-              {visibleProjects.map((project) => (
+            <AnimatePresence mode="popLayout">
+              {visibleProjects.map((project, index) => (
                 <motion.article
                   className="repository-card"
                   key={project.repo}
                   layout
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
+                  initial="hidden"
+                  whileInView="visible"
+                  viewport={{ once: true, amount: 0.15 }}
+                  variants={revealVariants}
                   exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.24, ease: 'easeOut' }}
+                  transition={{
+                    duration: prefersReducedMotion ? 0 : 0.5,
+                    delay: prefersReducedMotion ? 0 : index * 0.08,
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
                 >
                   <div className="repository-card-top">
                     <span className="repo-number">{project.number}</span>
@@ -593,31 +628,37 @@ function App() {
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, amount: 'some' }}
-          variants={reveal}
+          variants={revealVariants}
         >
           <div className="contact-orb" aria-hidden="true"><span /><span /><span /></div>
-          <div className="section-kicker"><span>05</span> HAVE A GOOD ONE IN MIND?</div>
-          <div className="contact-content">
-            <div>
-              <h2>Let&apos;s make<br /><span className="serif-accent">something matter.</span></h2>
-              <p>I&apos;m always glad to talk about thoughtful engineering, interesting systems, and ideas worth building.</p>
-            </div>
-            <a className="contact-email" href={`mailto:${email}`}>
+          <motion.div className="section-kicker" variants={revealVariants}><span>05</span> HAVE A GOOD ONE IN MIND?</motion.div>
+          <motion.div className="contact-content" variants={staggerVariants}>
+            <motion.div variants={staggerVariants}>
+              <motion.h2 variants={revealVariants}>Let&apos;s make<br /><span className="serif-accent">something matter.</span></motion.h2>
+              <motion.p variants={revealVariants}>I&apos;m always glad to talk about thoughtful engineering, interesting systems, and ideas worth building.</motion.p>
+            </motion.div>
+            <motion.a className="contact-email" href={`mailto:${email}`} variants={revealVariants}>
               <span>WRITE ME A NOTE</span><span>{email}<ArrowUpRight size={17} /></span>
-            </a>
-          </div>
-          <div className="contact-links">
-            <a href={profileUrl} target="_blank" rel="noreferrer"><GitBranch size={16} /> GitHub <ArrowUpRight size={13} /></a>
-            <a href={linkedinUrl} target="_blank" rel="noreferrer">LinkedIn <ArrowUpRight size={13} /></a>
-          </div>
+            </motion.a>
+          </motion.div>
+          <motion.div className="contact-links" initial="hidden" whileInView="visible" viewport={{ once: true, amount: 'some' }} variants={staggerVariants}>
+            <motion.a href={profileUrl} target="_blank" rel="noreferrer" variants={revealVariants}><GitBranch size={16} /> GitHub <ArrowUpRight size={13} /></motion.a>
+            <motion.a href={linkedinUrl} target="_blank" rel="noreferrer" variants={revealVariants}>LinkedIn <ArrowUpRight size={13} /></motion.a>
+          </motion.div>
         </motion.section>
       </main>
 
-      <footer className="site-footer section-wrap">
+      <motion.footer
+        className="site-footer section-wrap"
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 'some' }}
+        variants={revealVariants}
+      >
         <a className="wordmark footer-wordmark" href="#home"><span className="wordmark-mark">w</span><span>wajeeh<span className="wordmark-period">.</span></span></a>
         <span>Designed &amp; built with curiosity.</span>
         <a className="back-to-top" href="#home">BACK TO TOP <ArrowUpRight size={12} /></a>
-      </footer>
+      </motion.footer>
       </>
     </MotionConfig>
   )

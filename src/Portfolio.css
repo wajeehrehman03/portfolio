@@ -614,7 +614,7 @@ button {
   border: 1px solid rgba(167, 139, 250, 0.5);
   border-radius: 50%;
   background: #111114;
-  box-shadow: 0 0 0 13px rgba(167, 139, 250, 0.035), 0 24px 90px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 0 0 13px rgba(167, 139, 250, 0.035), 0 0 52px rgba(167, 139, 250, 0.12), 0 24px 90px rgba(0, 0, 0, 0.55);
   transform: translate(-50%, -50%);
 }
 
@@ -623,6 +623,7 @@ button {
   inset: 48% 0 0;
   background: linear-gradient(180deg, transparent, rgba(9, 9, 11, 0.72));
   content: "";
+  pointer-events: none;
 }
 
 .hero-avatar img {
@@ -631,6 +632,7 @@ button {
   object-fit: cover;
   object-position: center 38%;
   filter: saturate(0.78) contrast(1.04);
+  will-change: transform, filter;
 }
 
 .hero-status,
@@ -2336,7 +2338,7 @@ html {
 
 :root[data-theme="light"] .hero-avatar {
   background: #ffffff;
-  box-shadow: 0 0 0 13px rgba(109, 40, 217, 0.045), 0 24px 70px rgba(24, 24, 27, 0.18);
+  box-shadow: 0 0 0 13px rgba(109, 40, 217, 0.045), 0 0 52px rgba(109, 40, 217, 0.1), 0 24px 70px rgba(24, 24, 27, 0.18);
 }
 
 :root[data-theme="light"] .hero-status,
