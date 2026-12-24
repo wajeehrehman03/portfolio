@@ -320,7 +320,7 @@ function App() {
               <span className="hero-headline-line">Solving real-world</span>
               <span className="hero-headline-line">bottlenecks with</span>
               <span className="hero-headline-line">clean code and</span>
-              <span className="hero-headline-line serif-accent">smart architecture</span>
+              <span className="hero-headline-line serif-accent">clean architecture</span>
             </h1>
             <p className="hero-description">
               Hey, I&apos;m Wajeeh — a software engineer focused on reliable backends,
